@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { canUseApp } from "@/lib/app-access";
+import { canUseApp, takeAiQuota } from "@/lib/app-access";
 import { Redactor } from "@/lib/redact";
 import {
   CHILD_FIELDS,
@@ -136,7 +136,8 @@ export const sortQuickNote = createServerFn({ method: "POST" })
     });
 
     const apiKey = process.env["LOVABLE_API_KEY"];
-    if (!apiKey) return rules();
+    // Over the daily AI limit, the built-in rules still sort the note, so quick add keeps working.
+    if (!apiKey || !(await takeAiQuota(supabase))) return rules();
 
     try {
       const redactor = new Redactor();

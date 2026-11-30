@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,4 +95,41 @@ export function CalendarLink({ childId }: { childId: string }) {
       )}
     </section>
   );
+}
+
+/** Older than this, a connected calendar is fetched again when its owner opens the folder. */
+const STALE_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * Keeps a connected calendar fresh without a scheduled job: when the owner opens the folder and the
+ * last fetch is more than six hours old, it is fetched again quietly in the background.
+ */
+export function useCalendarAutoSync(childId: string, enabled: boolean) {
+  const qc = useQueryClient();
+  const sync = useServerFn(syncCalendar);
+  const cal = useQuery({
+    queryKey: ["child_calendar", childId],
+    enabled,
+    queryFn: async () => {
+      const { data } = await supabase.from("child_calendars").select("last_synced_at").eq("child_id", childId).maybeSingle();
+      return data;
+    },
+  });
+  const last = cal.data?.last_synced_at;
+  const connected = !!cal.data;
+  useEffect(() => {
+    if (!enabled || !connected) return;
+    if (last && Date.now() - new Date(last).getTime() < STALE_MS) return;
+    let cancelled = false;
+    void sync({ data: { childId } })
+      .then(() => {
+        if (cancelled) return;
+        void qc.invalidateQueries({ queryKey: ["child_calendar", childId] });
+        void qc.invalidateQueries({ queryKey: ["tasks", childId] });
+      })
+      .catch(() => undefined); // A failed background fetch is retried next time; the button still works.
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, connected, last, childId, sync, qc]);
 }

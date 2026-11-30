@@ -651,6 +651,7 @@ export type Database = {
         }[]
       }
       pin_unlocked: { Args: never; Returns: boolean }
+      use_ai_quota: { Args: { daily_limit: number }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

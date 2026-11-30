@@ -1,5 +1,5 @@
 import { PrivateGate } from "@/components/PrivateGate";
-import { CalendarLink } from "@/components/CalendarLink";
+import { CalendarLink, useCalendarAutoSync } from "@/components/CalendarLink";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -141,6 +141,7 @@ function ChildFolder() {
   const folder = useFolderRole(child.data?.user_id);
   const editable = canEdit(folder.role);
   const owner = folder.role === "owner";
+  useCalendarAutoSync(childId, owner);
 
   async function exportFolder() {
     if (!(await canUseApp(supabase))) { toast.error("Åtkomst pausad / Access paused"); return; }

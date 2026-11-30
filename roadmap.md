@@ -15,3 +15,4 @@
 - [ ] Enable the Stripe customer portal (cancel + switch plan) in the Stripe dashboard; subscribe the webhook to invoice.paid.
 - [ ] Apply migration 0008 (server-enforced PIN lock).
 - [ ] Apply migration 0009 (family sharing) after 0008.
+- [ ] Apply migration 0010 (daily AI limit) after 0009.

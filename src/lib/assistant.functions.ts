@@ -1,5 +1,5 @@
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { canUseApp } from "@/lib/app-access";
+import { AI_LIMIT_MESSAGE, canUseApp, takeAiQuota } from "@/lib/app-access";
 import { Redactor } from "@/lib/redact";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -88,6 +88,7 @@ export const askAssistant = createServerFn({ method: "POST" })
     if (!apiKey) {
       return { answer: NOT_FOUND[lang] };
     }
+    if (!(await takeAiQuota(supabase))) return { answer: AI_LIMIT_MESSAGE[lang] };
 
     const { createOpenAI } = await import("@ai-sdk/openai");
     const { streamText } = await import("ai");

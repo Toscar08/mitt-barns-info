@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { AppHeader } from "@/components/AppHeader";
 import { AskBar } from "@/components/AskBar";
+import { Upcoming } from "@/components/Upcoming";
 import { PrivateGate, useWorkspace } from "@/components/PrivateGate";
 import { askAssistant } from "@/lib/assistant.functions";
 import { biometricEnrolled, biometricSupported, enrollBiometric, removeBiometric, saveBiometricSecret } from "@/lib/biometric";
@@ -146,7 +147,9 @@ function AskPage() {
           </div>
         )}
 
-        <div className="surface rise mt-10 divide-y divide-border overflow-hidden text-sm [--i:3]">
+        <Upcoming />
+
+        <div className="surface rise mt-4 divide-y divide-border overflow-hidden text-sm [--i:3]">
           {noChildren && (
             <Link to="/snabbstart" className={row}>
               <Rocket className="size-4 text-accent" aria-hidden />
