@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Copy, LoaderCircle, LogOut, Share2, UserPlus, Users, X } from "lucide-react";
+import { Check, Copy, LoaderCircle, LogOut, Mail, MessageSquare, UserPlus, Users, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -35,7 +35,7 @@ const copy = {
     link: "Skicka länken till personen. Den fungerar en gång och i sju dagar.",
     copy: "Kopiera",
     copied: "Kopierad",
-    share: "Dela",
+    email: "E-post",
     done: "Klar",
     members: "Med i familjen",
     pending: "Väntar på svar",
@@ -65,7 +65,7 @@ const copy = {
     link: "Send the link to the person. It works once and for seven days.",
     copy: "Copy",
     copied: "Copied",
-    share: "Share",
+    email: "Email",
     done: "Done",
     members: "In the family",
     pending: "Waiting for reply",
@@ -167,12 +167,18 @@ export function FamilySharing({ isOwner }: { isOwner: boolean }) {
                   {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
                   {copied ? c.copied : c.copy}
                 </Button>
-                {typeof navigator !== "undefined" && "share" in navigator && (
-                  <Button size="sm" variant="outline" onClick={() => void navigator.share({ title: "Barnmappen", text: c.shareText, url: link }).catch(() => undefined)}>
-                    <Share2 aria-hidden />
-                    {c.share}
-                  </Button>
-                )}
+                <Button size="sm" variant="outline" asChild>
+                  <a href={`mailto:?subject=${encodeURIComponent(c.shareText)}&body=${encodeURIComponent(`${c.shareText}: ${link}`)}`}>
+                    <Mail aria-hidden />
+                    {c.email}
+                  </a>
+                </Button>
+                <Button size="sm" variant="outline" asChild>
+                  <a href={`sms:?&body=${encodeURIComponent(`${c.shareText}: ${link}`)}`}>
+                    <MessageSquare aria-hidden />
+                    SMS
+                  </a>
+                </Button>
                 <Button size="sm" variant="ghost" onClick={() => setLink(null)}>
                   {c.done}
                 </Button>
