@@ -21,6 +21,7 @@ export type Database = {
           starts_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ends_at: string
@@ -50,6 +51,7 @@ export type Database = {
           used_by: string | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents?: number | null
           code: string
@@ -96,6 +98,7 @@ export type Database = {
           url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -142,6 +145,7 @@ export type Database = {
           user_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           allergies?: string | null
           birth_date?: string | null
@@ -201,6 +205,7 @@ export type Database = {
           revoked_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           granted_at?: string
           reason: string
@@ -227,6 +232,7 @@ export type Database = {
           user_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -278,6 +284,7 @@ export type Database = {
           user_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           child_id: string
@@ -324,6 +331,7 @@ export type Database = {
           started_at: string | null
           started_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: boolean
@@ -335,51 +343,6 @@ export type Database = {
           id?: boolean
           started_at?: string | null
           started_by?: string | null
-        }
-        Relationships: []
-      }
-      pin_devices: {
-        Row: {
-          created_at: string
-          id: string
-          last_used_at: string | null
-          secret_hash: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          last_used_at?: string | null
-          secret_hash: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          last_used_at?: string | null
-          secret_hash?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      pin_unlocks: {
-        Row: {
-          created_at: string
-          expires_at: string
-          session_id: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          expires_at: string
-          session_id: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          expires_at?: string
-          session_id?: string
-          user_id?: string
         }
         Relationships: []
       }
@@ -396,6 +359,7 @@ export type Database = {
           user_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -443,6 +407,7 @@ export type Database = {
           claimed_user_id: string
           identity_hash: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string
           claimed_user_id: string
@@ -461,6 +426,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -489,6 +455,7 @@ export type Database = {
           user_id: string
           verified_at: string
         }
+        ComputedFields: never
         Insert: {
           access_until?: string | null
           amount_cents: number
@@ -521,66 +488,6 @@ export type Database = {
         }
         Relationships: []
       }
-      workspace_invites: {
-        Row: {
-          created_at: string
-          expires_at: string
-          id: string
-          label: string | null
-          role: string
-          token_hash: string
-          used_at: string | null
-          used_by: string | null
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          expires_at: string
-          id?: string
-          label?: string | null
-          role: string
-          token_hash: string
-          used_at?: string | null
-          used_by?: string | null
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          label?: string | null
-          role?: string
-          token_hash?: string
-          used_at?: string | null
-          used_by?: string | null
-          workspace_id?: string
-        }
-        Relationships: []
-      }
-      workspace_members: {
-        Row: {
-          created_at: string
-          label: string | null
-          role: string
-          user_id: string
-          workspace_id: string
-        }
-        Insert: {
-          created_at?: string
-          label?: string | null
-          role: string
-          user_id: string
-          workspace_id: string
-        }
-        Update: {
-          created_at?: string
-          label?: string | null
-          role?: string
-          user_id?: string
-          workspace_id?: string
-        }
-        Relationships: []
-      }
       workspaces: {
         Row: {
           activated_at: string
@@ -594,6 +501,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string
           created_at?: string
@@ -635,23 +543,12 @@ export type Database = {
         Returns: string
       }
       claim_launch_trial: { Args: { target_user: string }; Returns: undefined }
-      get_my_campaign_access: { Args: never; Returns: Json }
-      can_use_app: { Args: never; Returns: boolean }
-      family_role: { Args: { owner: string }; Returns: string }
-      has_account_access: { Args: never; Returns: boolean }
-      has_paid_access: { Args: { target_user: string }; Returns: boolean }
-      my_families: {
-        Args: never
-        Returns: {
-          active: boolean
-          family_name: string
-          owner_id: string
-          role: string
-          workspace_id: string
-        }[]
+      get_my_campaign_access: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
-      pin_unlocked: { Args: never; Returns: boolean }
-      use_ai_quota: { Args: { daily_limit: number }; Returns: boolean }
+      has_account_access: { Args: Record<PropertyKey, never>; Returns: boolean }
+      has_paid_access: { Args: { target_user: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
