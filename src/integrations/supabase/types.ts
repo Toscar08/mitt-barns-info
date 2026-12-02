@@ -90,6 +90,25 @@ export type Database = {
           },
         ]
       }
+      ai_usage: {
+        Row: {
+          day: string
+          requests: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          requests?: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          requests?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       child_calendars: {
         Row: {
           child_id: string
@@ -346,6 +365,53 @@ export type Database = {
         }
         Relationships: []
       }
+      pin_devices: {
+        Row: {
+          created_at: string
+          id: string
+          last_used_at: string | null
+          secret_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          secret_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          secret_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pin_unlocks: {
+        Row: {
+          created_at: string
+          expires_at: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           child_id: string
@@ -488,6 +554,84 @@ export type Database = {
         }
         Relationships: []
       }
+      workspace_invites: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          label: string | null
+          role: string
+          token_hash: string
+          used_at: string | null
+          used_by: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          label?: string | null
+          role: string
+          token_hash: string
+          used_at?: string | null
+          used_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          label?: string | null
+          role?: string
+          token_hash?: string
+          used_at?: string | null
+          used_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_invites_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_members: {
+        Row: {
+          created_at: string
+          label: string | null
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          label?: string | null
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          label?: string | null
+          role?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspaces: {
         Row: {
           activated_at: string
@@ -542,7 +686,10 @@ export type Database = {
         }
         Returns: string
       }
+      can_use_app: { Args: Record<PropertyKey, never>; Returns: boolean }
       claim_launch_trial: { Args: { target_user: string }; Returns: undefined }
+      family_open: { Args: { owner: string }; Returns: boolean }
+      family_role: { Args: { owner: string }; Returns: string }
       get_my_campaign_access: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -556,15 +703,28 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_families: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          family_name: string
+          owner_id: string
+          role: string
+          workspace_id: string
+        }[]
+      }
+      pin_unlocked: { Args: Record<PropertyKey, never>; Returns: boolean }
       provision_my_workspace: {
         Args: { new_name?: string; new_slug: string }
         Returns: string
       }
       start_launch_campaign: { Args: { launch_at: string }; Returns: string }
+      storage_owner: { Args: { object_name: string }; Returns: string }
       trial_window_eligible: {
         Args: { launch_at: string; registered_at: string }
         Returns: boolean
       }
+      use_ai_quota: { Args: { daily_limit: number }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
