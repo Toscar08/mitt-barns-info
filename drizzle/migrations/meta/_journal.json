@@ -85,6 +85,13 @@
       "when": 1796237294982,
       "tag": "0011_apply_pending_features",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796237420535,
+      "tag": "0012_restrict_launch_campaign_read",
+      "breakpoints": true
     }
   ]
 }

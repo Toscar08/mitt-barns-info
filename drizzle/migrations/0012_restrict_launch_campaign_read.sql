@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS launch_campaign_read ON public.launch_campaign;
+CREATE POLICY launch_campaign_read_admin ON public.launch_campaign FOR SELECT TO authenticated USING ((select public.has_role((select auth.uid()), 'admin')));
