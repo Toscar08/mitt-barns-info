@@ -3,15 +3,15 @@
  * The webhook only grants access for exactly these amounts, and the database checks them again.
  */
 export const PLANS = {
-  monthly: { amount: 3900, interval: "month" },
-  yearly: { amount: 34900, interval: "year" },
+  monthly: { amount: 5900, interval: "month" },
+  yearly: { amount: 54900, interval: "year" },
 } as const;
 
 export type Plan = keyof typeof PLANS;
 
 export const kronor = (ore: number) => Math.round(ore / 100);
 
-/** What the yearly plan costs per month, rounded down, for the "29 kr/mån" line. */
+/** What the yearly plan costs per month, rounded down, for the "from X kr/mån" line. */
 export const yearlyPerMonth = Math.floor(PLANS.yearly.amount / 100 / 12);
 
 /** How much cheaper a year is than twelve months, in whole percent. */

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { planForAmount } from "@/lib/pricing";
 
 // Stripe webhook: grants paid access ONLY for signature-verified, live-mode events.
-// - invoice.paid: each paid subscription invoice (39 kr/month or 349 kr/year) grants access to
+// - invoice.paid: each paid subscription invoice (59 kr/month or 549 kr/year) grants access to
 //   the end of the period it paid for, plus a few days while Stripe retries a failed renewal.
 // - checkout.session.completed: earlier one-time 499 SEK purchases, which grant lifetime access.
 // Test-mode events never grant access. A cancelled subscription simply stops producing invoices,

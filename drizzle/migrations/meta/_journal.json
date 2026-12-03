@@ -92,6 +92,13 @@
       "when": 1796237420535,
       "tag": "0012_restrict_launch_campaign_read",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796325362114,
+      "tag": "0013_new_subscription_prices",
+      "breakpoints": true
     }
   ]
 }
