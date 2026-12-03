@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Copy, LoaderCircle, LogOut, Mail, MessageSquare, UserPlus, Users, X } from "lucide-react";
+import { Check, Copy, LoaderCircle, LogOut, UserPlus, Users, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -166,18 +166,6 @@ export function FamilySharing({ isOwner }: { isOwner: boolean }) {
                 <Button size="sm" variant="pop" onClick={() => void copyLink()}>
                   {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
                   {copied ? c.copied : c.copy}
-                </Button>
-                <Button size="sm" variant="outline" asChild>
-                  <a href={`mailto:?subject=${encodeURIComponent(c.shareText)}&body=${encodeURIComponent(`${c.shareText}: ${link}`)}`}>
-                    <Mail aria-hidden />
-                    {c.email}
-                  </a>
-                </Button>
-                <Button size="sm" variant="outline" asChild>
-                  <a href={`sms:?&body=${encodeURIComponent(`${c.shareText}: ${link}`)}`}>
-                    <MessageSquare aria-hidden />
-                    SMS
-                  </a>
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setLink(null)}>
                   {c.done}
