@@ -27,7 +27,7 @@ const dict = {
     "landing.privacy":
       "Bara du kommer åt din information. Exportera eller ta bort den när du vill.",
     "landing.heroAlt":
-      "Barnkläder, små skor och ett dokument prydligt uppställda på ett ljust träbord",
+      "En mamma och hennes barn tittar tillsammans på en surfplatta i ett ljust vardagsrum",
     "landing.f1.title": "Personuppgifter",
     "landing.f1.text": "Namn, födelsedatum, allergier, mediciner och blodgrupp.",
     "landing.f2.title": "Kontaktuppgifter",
@@ -191,7 +191,7 @@ const dict = {
     "landing.ctaOut": "Create a free account",
     "landing.privacy": "Only you can see your information. Export or delete it whenever you like.",
     "landing.heroAlt":
-      "Children's clothes, small shoes and a document neatly arranged on a light wooden table",
+      "A mother and her child looking at a tablet together in a bright living room",
     "landing.f1.title": "Personal details",
     "landing.f1.text": "Name, date of birth, allergies, medication and blood type.",
     "landing.f2.title": "Contacts",

@@ -9,7 +9,7 @@ import { PrefToggles } from "@/components/PrefToggles";
 import { supabase } from "@/integrations/supabase/client";
 import { afterSignIn } from "@/lib/family";
 import { usePrefs } from "@/lib/prefs";
-import heroImage from "@/assets/hero.webp";
+import heroImage from "@/assets/hero-family.webp";
 import { kronor, PLANS, yearlyPerMonth } from "@/lib/pricing";
 
 export const Route = createFileRoute("/")({
