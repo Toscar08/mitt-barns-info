@@ -1,4 +1,7 @@
 # Launch campaign
+- [ ] Correct the premature prepublication campaign start; preserve existing trials and prevent restarts.
+- [ ] Support same-origin custom domains for Stripe Checkout and billing portal, with regression tests.
+- [ ] Complete the remaining launch audit fixes after the initial blockers: legal review, payment lifecycle and full customer-flow checks.
 - [x] Grant the requested account complimentary private access without paid records or administrator privileges.
 - [x] Permanent one-time launch setting and registration-based trial eligibility.
 - [x] Server/database/storage access enforcement and safe paused-account screen.

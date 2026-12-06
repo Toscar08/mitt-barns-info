@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PLANS } from "@/lib/pricing";
+import { paymentOrigin } from "@/lib/payment-origin";
 
 // Stripe Checkout for the monthly or yearly subscription.
 // Access is granted exclusively by the signature-verified webhook that stores each paid live
 // invoice; the checkout response itself never grants access.
-const ALLOWED_ORIGINS = /^(https:\/\/[a-z0-9-]+\.lovable\.app|http:\/\/localhost(?::\d+))$/;
 
 const NAMES = {
   monthly: { name: "Barnmappen – månadsvis", description: "Din privata Barnmappen. Förnyas varje månad, avsluta när du vill." },
@@ -33,9 +34,7 @@ export const createStripeCheckout = createServerFn({ method: "POST" })
     z.object({ origin: z.string().url(), plan: z.enum(["monthly", "yearly"]).default("yearly") }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    if (!ALLOWED_ORIGINS.test(data.origin)) {
-      throw new Error("Ogiltig sidadress. Ladda om sidan och försök igen.");
-    }
+    const origin = paymentOrigin(data.origin, getRequest().url);
     // One subscription per account: someone who already pays manages it in the billing portal instead.
     const access = await context.supabase.rpc("get_my_campaign_access");
     const status = (access.data as { status?: string } | null)?.status;
@@ -58,8 +57,8 @@ export const createStripeCheckout = createServerFn({ method: "POST" })
       "line_items[0][price_data][product_data][name]": NAMES[data.plan].name,
       "line_items[0][price_data][product_data][description]": NAMES[data.plan].description,
       locale: "sv",
-      success_url: `${data.origin}/installningar?betalt=1`,
-      cancel_url: `${data.origin}/kop`,
+      success_url: `${origin}/installningar?betalt=1`,
+      cancel_url: `${origin}/kop`,
     });
     return { url: await stripe("checkout/sessions", body) };
   });
@@ -69,9 +68,7 @@ export const createBillingPortal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ origin: z.string().url() }).parse(input))
   .handler(async ({ data, context }) => {
-    if (!ALLOWED_ORIGINS.test(data.origin)) {
-      throw new Error("Ogiltig sidadress. Ladda om sidan och försök igen.");
-    }
+    const origin = paymentOrigin(data.origin, getRequest().url);
     // RLS lets the user read only their own payments.
     const { data: row } = await context.supabase
       .from("verified_payments")
@@ -82,6 +79,6 @@ export const createBillingPortal = createServerFn({ method: "POST" })
       .limit(1)
       .maybeSingle();
     if (!row?.provider_customer) throw new Error("Ingen prenumeration hittades på kontot.");
-    const body = new URLSearchParams({ customer: row.provider_customer, return_url: `${data.origin}/installningar` });
+    const body = new URLSearchParams({ customer: row.provider_customer, return_url: `${origin}/installningar` });
     return { url: await stripe("billing_portal/sessions", body) };
   });

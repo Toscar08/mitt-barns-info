@@ -12,6 +12,8 @@
 - Campaign entitlements live in protected account_trials and verified_payments tables, not owner-editable workspaces; restrictive RLS covers every private table and Storage.
 - Account access is derived from database time, without recurring jobs; this preserves exact expiry without idle polling costs.
 - Only authenticated admin RPC may save the actual first publication timestamp once; never start campaigns from page loads or republishing.
+- A pending campaign singleton can be started atomically only while started_at is NULL; preserve existing trials and identity claims when correcting a prepublication start.
+- Stripe Checkout and billing portal return URLs must match the authenticated request origin, allowing HTTPS custom domains without accepting caller-chosen redirects.
 - Keep trial identity hashes in a server-only salted registry; email aliases are normalized without device fingerprinting or collection of identity documents.
 - Live Stripe verification is the only paid entitlement source; test activation codes must not grant access.
 - Complimentary access is stored in a separate protected grant table and checked by both access RPCs; this avoids fabricated payments or administrator privileges.
