@@ -1,7 +1,7 @@
 # Launch campaign
-- [ ] Correct the premature prepublication campaign start; preserve existing trials and prevent restarts.
-- [ ] Support same-origin custom domains for Stripe Checkout and billing portal, with regression tests.
-- [ ] Complete the remaining launch audit fixes after the initial blockers: legal review, payment lifecycle and full customer-flow checks.
+- [x] Correct the premature prepublication campaign start; preserve existing trials and prevent restarts.
+- [x] Support same-origin custom domains for Stripe Checkout and billing portal, with regression tests; both plans reached Stripe as a signed-in test user.
+- [ ] Remaining launch audit: legal approval and merchant identity need the owner's verified details; live payment/refund/renewal checks require live Stripe configuration.
 - [x] Grant the requested account complimentary private access without paid records or administrator privileges.
 - [x] Permanent one-time launch setting and registration-based trial eligibility.
 - [x] Server/database/storage access enforcement and safe paused-account screen.
@@ -12,8 +12,8 @@
 - [x] Trial only for registrations inside the 30-day launch window; admin one-time start button.
 - [x] Stripe webhook prepared (signature-verified, live-only, 499 SEK).
 - [x] Stripe checkout created server-side; buy button opens Stripe Checkout (499 SEK, one-time).
-- [ ] Owner adds STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET and points the Stripe webhook at /api/public/stripe-webhook.
-- [x] Monthly (39 kr) and yearly (349 kr) subscriptions via Stripe Checkout, invoice.paid webhook and billing portal (migration 0006).
+- [ ] Replace sandbox Stripe configuration with verified live configuration and point the live webhook at the published /api/public/stripe-webhook; both observed checkout screens showed Sandbox on 2026-12-06.
+- [x] Monthly (59 kr) and yearly (549 kr) subscriptions via Stripe Checkout, invoice.paid webhook and billing portal.
 - [x] Subscription migration applied by Lovable (0007_subscription_payments_v2).
 - [ ] Enable the Stripe customer portal (cancel + switch plan) in the Stripe dashboard; subscribe the webhook to invoice.paid.
 - [ ] Apply migration 0008 (server-enforced PIN lock).

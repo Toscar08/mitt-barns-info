@@ -28,6 +28,10 @@ export const Route = createFileRoute("/_authenticated/snabbstart")({
     meta: [
       { title: "Snabbstart – Barnmappen" },
       { name: "description", content: "Lägg in dina barn och det viktigaste om dem på under en minut." },
+      { property: "og:title", content: "Snabbstart – Barnmappen" },
+      { property: "og:description", content: "Skapa dina barns mappar och fyll i den viktigaste informationen." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

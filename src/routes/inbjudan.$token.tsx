@@ -17,6 +17,11 @@ export const Route = createFileRoute("/inbjudan/$token")({
   head: () => ({
     meta: [
       { title: "Inbjudan – Barnmappen" },
+      { name: "description", content: "Ta emot en privat inbjudan till familjens barnmappar i Barnmappen." },
+      { property: "og:title", content: "Inbjudan – Barnmappen" },
+      { property: "og:description", content: "Logga in för att ta emot en privat familjeinbjudan." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
