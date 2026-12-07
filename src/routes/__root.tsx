@@ -125,7 +125,16 @@ function AuthSync() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    // Supabase repeats SIGNED_IN every time the tab becomes visible again. Only a real change of
+    // user is worth reloading everything for; otherwise returning to the app flashes "Laddar…".
+    let userId: string | null | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextId = session?.user.id ?? null;
+      const changed = nextId !== userId;
+      const first = userId === undefined;
+      userId = nextId;
+      if (event === "INITIAL_SESSION" || first) return;
+      if (event === "SIGNED_IN" && !changed) return;
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") {
         return;
       }

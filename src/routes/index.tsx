@@ -11,6 +11,7 @@ import { afterSignIn } from "@/lib/family";
 import { usePrefs } from "@/lib/prefs";
 import heroImage from "@/assets/hero-family.webp";
 import { kronor, PLANS, yearlyPerMonth } from "@/lib/pricing";
+import { MAX_MEMBERS as MAX_FAMILY } from "@/lib/family.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -54,7 +55,7 @@ function Landing() {
     return () => data.subscription.unsubscribe();
   }, [navigate]);
 
-  const cta = signedIn ? t("landing.ctaIn") : L(`Skaffa Barnmappen – från ${yearlyPerMonth} kr/mån`, `Get Barnmappen – from ${yearlyPerMonth} kr/mo`);
+  const cta = signedIn ? t("landing.ctaIn") : L(`Kom igång – från ${yearlyPerMonth} kr/mån`, `Get started – from ${yearlyPerMonth} kr/mo`);
   const ctaTo = signedIn ? "/barn" : "/kop";
 
   const promises = [
@@ -79,8 +80,23 @@ function Landing() {
     {
       icon: ShieldCheck,
       title: L("Privat på riktigt", "Truly private"),
-      text: L("Bara ditt konto kommer åt er sida. Lägg till PIN-kod för extra skydd.", "Only your account can reach your page. Add a PIN for extra protection."),
+      text: L("Bara ni och de ni bjuder in kommer åt mapparna. PIN-låset skyddar om någon lånar telefonen.", "Only you and the people you invite can reach the folders. The PIN lock protects them if someone borrows your phone."),
       chips: [L("Inloggning", "Sign-in"), L("PIN-lås", "PIN lock"), L("Krypterad överföring", "Encrypted transfer")],
+    },
+  ];
+
+  const steps = [
+    {
+      title: L("Välj plan och skapa konto", "Pick a plan and sign up"),
+      text: L("Månad eller år. Det tar en minut, och du kan avsluta när du vill.", "Monthly or yearly. It takes a minute, and you can cancel anytime."),
+    },
+    {
+      title: L("Skriv in det du vet", "Write down what you know"),
+      text: L("Skriv fritt, som ett sms – ”Ella har storlek 31 och är allergisk mot nötter” – så sorterar appen in det på rätt plats.", "Write freely, like a text – “Ella wears size 31 and is allergic to nuts” – and the app files it in the right place."),
+    },
+    {
+      title: L("Bjud in den andra föräldern", "Invite the other parent"),
+      text: L("Skicka en länk. Ni ser samma mappar och slipper fråga varandra.", "Send a link. You see the same folders and stop asking each other."),
     },
   ];
 
@@ -95,8 +111,10 @@ function Landing() {
   ];
 
   const faq = [
-    [L("Vem kan se mitt barns information?", "Who can see my child's information?"), L("Bara den som loggar in på ert konto. Andra familjer kan aldrig se er sida, inte ens om de känner till adressen.", "Only whoever signs in to your account. Other families can never see your page, even if they know the address.")],
-    [L("Vad gör AI-assistenten med uppgifterna?", "What does the AI do with my data?"), L("Den läser bara det du själv skrivit i barnets mapp när du ställer en fråga. Den ersätter inte vård – vid akut fara ring 112, för råd ring 1177.", "It only reads what you wrote in the child's folder when you ask. It does not replace healthcare – call 112 in emergencies.")],
+    [L("Vem kan se mitt barns information?", "Who can see my child's information?"), L("Bara du och de du själv bjuder in, till exempel den andra vårdnadshavaren eller en barnvakt som bara får läsa. Andra kan aldrig se era mappar, inte ens om de känner till adressen.", "Only you and the people you invite, such as the other parent or a babysitter who can only read. Nobody else can ever see your folders, even if they know the address.")],
+    [L("Kan vi vara två vårdnadshavare?", "Can two parents share it?"), L(`Ja. Bjud in upp till ${MAX_FAMILY} personer med en länk. De ser samma mappar, och det ingår i samma prenumeration.`, `Yes. Invite up to ${MAX_FAMILY} people with a link. They see the same folders, and it is included in the same subscription.`)],
+    [L("Vad gör AI-assistenten med uppgifterna?", "What does the AI do with my data?"), L("Den läser bara det du själv skrivit i barnens mappar när du ställer en fråga. Namn, telefonnummer och personnummer byts ut innan något skickas. Den ersätter inte vård – vid akut fara ring 112, för råd ring 1177.", "It only reads what you wrote in the folders when you ask. Names, phone numbers and ID numbers are replaced before anything is sent. It does not replace healthcare – call 112 in emergencies.")],
+    [L("Vad händer om jag slutar betala?", "What happens if I stop paying?"), L("Mapparna pausas men raderas inte. Börjar du betala igen finns allt kvar. Vill du ta bort allt raderar du kontot under Inställningar.", "The folders pause but are not deleted. Start paying again and everything is still there. To remove everything, delete your account in Settings.")],
     [L("Tillkommer några avgifter?", "Are there any other fees?"), L(`Nej. Du väljer ${kronor(PLANS.monthly.amount)} kr/mån eller ${kronor(PLANS.yearly.amount)} kr/år inkl. moms, och kan avsluta när du vill.`, `No. You choose ${kronor(PLANS.monthly.amount)} kr/month or ${kronor(PLANS.yearly.amount)} kr/year incl. VAT, and can cancel anytime.`)],
     [L("Kan jag ta med mig min information?", "Can I take my data with me?"), L("Ja. Exportera hela barnmappen som en fil och återställ den när du vill.", "Yes. Export the whole folder as a file and restore it whenever you like.")],
   ];
@@ -122,7 +140,7 @@ function Landing() {
 
       <main className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <section className="grid items-center gap-12 py-12 md:grid-cols-[1.05fr_1fr] md:py-20">
-          <div>
+          <div className="min-w-0">
             <p className="glass rise inline-flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2 text-sm font-medium">
               <span className="grid size-6 place-content-center rounded-full bg-pop text-pop-foreground"><Lock className="size-3.5" strokeWidth={2.5} aria-hidden /></span>
               {L("Privat mapp för varje barn", "A private folder for every child")}
@@ -138,7 +156,7 @@ function Landing() {
               )}
             </p>
             <div className="rise mt-8 flex flex-wrap items-center gap-3 [--i:3]">
-              <Button asChild size="lg" variant="pop">
+              <Button asChild size="lg" variant="pop" className="w-full sm:w-auto">
                 <Link to={ctaTo}>{cta}<ArrowRight aria-hidden /></Link>
               </Button>
               <Button asChild size="lg" variant="ghost"><a href="#ingar">{L("Se vad som ingår", "See what's included")}</a></Button>
@@ -179,6 +197,21 @@ function Landing() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section className="mt-16 md:mt-20" aria-labelledby="steg-rubrik">
+          <h2 id="steg-rubrik" className="text-3xl md:text-4xl">{L("Igång på fem minuter.", "Up and running in five minutes.")}</h2>
+          <ol className="mt-8 grid gap-4 md:grid-cols-3">
+            {steps.map((step, i) => (
+              <li key={step.title} className="rise flex gap-4 md:block" style={{ "--i": i } as React.CSSProperties}>
+                <span className="grid size-10 shrink-0 place-content-center rounded-full bg-primary text-base font-semibold text-primary-foreground tabular-nums">{i + 1}</span>
+                <div className="md:mt-4">
+                  <h3 className="text-lg">{step.title}</h3>
+                  <p className="mt-1 text-muted-foreground">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section id="ingar" className="surface mt-16 scroll-mt-24 overflow-hidden p-7 md:mt-20 md:p-12">

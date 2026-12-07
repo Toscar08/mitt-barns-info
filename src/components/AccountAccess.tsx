@@ -50,7 +50,7 @@ export function AccountAccess() {
   const sv = lang === "sv";
   const a = access.data;
   if (!a) return <p className="surface p-6 text-sm text-muted-foreground">{access.error ? (sv ? "Åtkomsten kunde inte kontrolleras." : "Access could not be checked.") : (sv ? "Kontrollerar åtkomst…" : "Checking access…")}</p>;
-  const labels = { paid: sv ? "Betald åtkomst" : "Paid access", complimentary: sv ? "Kostnadsfri åtkomst utan slutdatum" : "Complimentary access with no expiry", trial: sv ? "Gratis åtkomst" : "Free access", paused: sv ? "Åtkomst pausad" : "Access paused", launch_pending: sv ? "Lanseringen har inte startat" : "Launch has not started" };
+  const labels = { paid: sv ? "Betald åtkomst" : "Paid access", complimentary: sv ? "Kostnadsfri åtkomst utan slutdatum" : "Complimentary access with no expiry", trial: sv ? "Gratis åtkomst" : "Free access", paused: sv ? "Åtkomst pausad" : "Access paused", launch_pending: sv ? "Ditt konto är klart" : "Your account is ready" };
   const date = (value: string) => new Date(value).toLocaleString(locale, { dateStyle: "long", timeStyle: "short" });
   // Trial dates say nothing about an account that has paid or been given access outright.
   const timed = !["paid", "complimentary"].includes(a.status);
@@ -63,10 +63,15 @@ export function AccountAccess() {
       <div><dt className="text-muted-foreground">{sv ? "Gratisperiodens slut" : "Trial ends"}</dt><dd>{date(a.trialEndsAt)}</dd></div>
       {a.status === "trial" && <div><dt className="text-muted-foreground">{sv ? "Återstår" : "Remaining"}</dt><dd>{Math.floor(a.remainingSeconds / 86400)} {sv ? "dagar" : "days"}, {Math.floor(a.remainingSeconds % 86400 / 3600)} {sv ? "timmar" : "hours"}, {Math.floor(a.remainingSeconds % 3600 / 60)} {sv ? "minuter" : "minutes"}</dd></div>}
     </dl>}
-    {timed && <p className="text-sm text-muted-foreground">{sv ? "När gratisperioden löper ut pausas barnmappar, dokument och assistenten. Dina uppgifter raderas inte. Åtkomsten återställs först efter verifierad betalning." : "When the trial expires, folders, documents and the assistant pause. Your data is not deleted. Access resumes only after verified payment."}</p>}
+    {a.status === "trial" && <p className="text-sm text-muted-foreground">{sv ? "När gratisperioden löper ut pausas barnmappar, dokument och assistenten. Dina uppgifter raderas inte. Åtkomsten återställs först efter verifierad betalning." : "When the trial expires, folders, documents and the assistant pause. Your data is not deleted. Access resumes only after verified payment."}</p>}
+    {a.status === "launch_pending" && <p className="text-muted-foreground">{sv ? "Välj månad eller år för att öppna Barnmappen. Det tar en minut, och du kan avsluta när du vill." : "Pick monthly or yearly to open Barnmappen. It takes a minute, and you can cancel anytime."}</p>}
+    {a.status === "paused" && <p className="text-muted-foreground">{sv ? "Dina barnmappar och dokument finns kvar. De öppnas igen så fort betalningen är klar." : "Your folders and documents are still here. They open again as soon as payment is done."}</p>}
     {a.isAdmin && !a.launchStartedAt && <LaunchStarter />}
     {a.status === "trial" && <p className="text-sm">{sv ? `Fortsätt efter gratisperioden från ${yearlyPerMonth} kr/mån.` : `Continue after the trial from ${yearlyPerMonth} kr/mo.`} <Link to="/kop" className="link-line font-medium text-accent">{sv ? "Se priser" : "See prices"}</Link></p>}
-    {a.status === "paused" && <Button asChild variant="pop"><Link to="/kop">{sv ? `Fortsätt från ${yearlyPerMonth} kr/mån` : `Continue from ${yearlyPerMonth} kr/mo`}</Link></Button>}
+    {(a.status === "paused" || a.status === "launch_pending") && <div className="space-y-3 pt-1">
+      <Button asChild variant="pop" size="lg" className="w-full sm:w-auto"><Link to="/kop">{a.status === "paused" ? (sv ? `Fortsätt från ${yearlyPerMonth} kr/mån` : `Continue from ${yearlyPerMonth} kr/mo`) : (sv ? `Välj plan – från ${yearlyPerMonth} kr/mån` : `Pick a plan – from ${yearlyPerMonth} kr/mo`)}</Link></Button>
+      <p className="text-xs text-muted-foreground">{sv ? "Har du fått en inbjudan från en annan förälder? Öppna länken i inbjudan, så kommer du in i deras mappar utan att betala." : "Invited by another parent? Open the link in the invitation to join their folders without paying."}</p>
+    </div>}
   </section>;
 }
 

@@ -9,7 +9,9 @@ export type FolderRole = "owner" | FamilyRole;
 /** Who the signed-in parent shares with, and which families they have joined. */
 export function useFamily() {
   const fetchFamily = useServerFn(getFamily);
-  return useQuery({ queryKey: ["family"], queryFn: () => fetchFamily(), staleTime: 60_000 });
+  // One retry only: the lock screen waits for this, and a family lookup that fails should
+  // fall back to "no family" quickly instead of holding every page on the loader.
+  return useQuery({ queryKey: ["family"], queryFn: () => fetchFamily(), staleTime: 60_000, retry: 1 });
 }
 
 /** The signed-in user's id, for telling one's own folders from shared ones. */

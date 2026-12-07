@@ -185,7 +185,10 @@ export function PrivateGate({ children }: { children: ReactNode }) {
     };
   }, [ws, unlocked, tryBiometric, lockHere, keepAlive]);
 
-  if (workspace.isLoading || access.isPending || family.isPending) {
+  // A family lookup that has failed once is not waited for again, or every return to the app
+  // would show the loader while it retries.
+  const familyWaiting = family.isPending && family.errorUpdateCount === 0;
+  if (workspace.isLoading || access.isPending || familyWaiting) {
     return <Loader />;
   }
   if (workspace.error) {
