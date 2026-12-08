@@ -122,6 +122,18 @@ function AskPage() {
             label={sv ? "Fråga" : "Ask"}
             loading={loading}
           />
+          {!asked && (
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {(sv
+                ? ["Vilken skostorlek har barnen?", "När går passet ut?", "Vilka allergier finns?"]
+                : ["What shoe size are the kids?", "When does the passport expire?", "Which allergies are there?"]
+              ).map((s) => (
+                <button key={s} type="button" onClick={() => setQuestion(s)} className="rounded-full border px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="rise mt-4 flex flex-wrap justify-center gap-2 [--i:2]">
           {quick.map((q) => (

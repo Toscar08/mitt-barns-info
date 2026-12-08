@@ -55,10 +55,11 @@ function Landing() {
     return () => data.subscription.unsubscribe();
   }, [navigate]);
 
-  const cta = signedIn ? t("landing.ctaIn") : L(`Kom igång – från ${yearlyPerMonth} kr/mån`, `Get started – from ${yearlyPerMonth} kr/mo`);
+  const cta = signedIn ? t("landing.ctaIn") : L("Prova gratis i 30 dagar", "Try free for 30 days");
   const ctaTo = signedIn ? "/barn" : "/kop";
 
   const promises = [
+    L("Inget betalkort vid registrering", "No card needed to sign up"),
     L("Avsluta när du vill", "Cancel anytime"),
     L("Ingen reklam, ingen såld data", "No ads, no data sold"),
     L("Exportera eller radera när du vill", "Export or delete anytime"),

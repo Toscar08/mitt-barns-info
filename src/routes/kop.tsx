@@ -115,6 +115,13 @@ function BuyPage() {
             ))}
           </ul>
 
+          <ul className="mt-6 space-y-1 text-sm font-medium">
+            {(sv
+              ? ["30 dagars gratis provperiod vid registrering", "Ingen bindningstid – avsluta när du vill", "Säker kortbetalning via Stripe"]
+              : ["30-day free trial when you sign up", "No lock-in – cancel anytime", "Secure card payment via Stripe"]
+            ).map((g) => <li key={g}>✓ {g}</li>)}
+          </ul>
+
           <div className="well mt-6 p-4 text-sm">
             {sv
               ? "Betalningen hanteras säkert av Stripe. Åtkomsten öppnas automatiskt när betalningen är verifierad."

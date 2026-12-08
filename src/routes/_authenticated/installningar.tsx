@@ -131,6 +131,15 @@ function SettingsPage() {
         <AccountAccess />
 
         <section className="surface space-y-2 p-6">
+          <h2 className="text-xl">{sv ? "Installera som app" : "Install as an app"}</h2>
+          <ul className="space-y-1 text-sm text-muted-foreground">
+            <li><b>iPhone/iPad:</b> {sv ? "Safari → Dela → Lägg till på hemskärmen." : "Safari → Share → Add to Home Screen."}</li>
+            <li><b>Android:</b> {sv ? "Chrome → ⋮ → Installera app." : "Chrome → ⋮ → Install app."}</li>
+            <li><b>{sv ? "Dator" : "Computer"}:</b> {sv ? "Klicka på installationsikonen i adressfältet." : "Click the install icon in the address bar."}</li>
+          </ul>
+        </section>
+
+        <section className="surface space-y-2 p-6">
           <h2 className="text-xl">{sv ? "Din adress" : "Your address"}</h2>
           <div className="well flex items-center gap-2 py-1.5 pr-1.5 pl-3.5">
             <p className="min-w-0 flex-1 font-mono text-sm break-all">{address}</p>
