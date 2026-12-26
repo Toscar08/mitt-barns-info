@@ -212,6 +212,10 @@ export const acceptInvite = createServerFn({ method: "POST" })
     const { error } = await db
       .from("workspace_members")
       .insert({ workspace_id: invite.workspace_id, user_id: context.userId, role: invite.role, label: invite.label });
-    if (error) throw new Error("Det gick inte att gå med. Be om en ny inbjudan.");
+    if (error) {
+      // Give the link back, so a passing fault does not use up the invitation.
+      await db.from("workspace_invites").update({ used_at: null, used_by: null }).eq("id", invite.id).eq("used_by", context.userId);
+      throw new Error("Det gick inte att gå med. Försök igen om en stund.");
+    }
     return lookup;
   });

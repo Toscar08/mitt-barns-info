@@ -14,7 +14,10 @@ export type WorkspaceInfo = {
 export const getMyWorkspace = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<WorkspaceInfo | null> => {
-    const { data, error } = await context.supabase
+    // The PIN hash is read with the server client only. The signed-in user may not read it
+    // (migration 0016), or a stolen session could try every four-digit code offline.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
       .from("workspaces")
       .select("id, slug, display_name, pin_hash")
       .eq("owner_id", context.userId)
@@ -101,9 +104,12 @@ export const setPin = createServerFn({ method: "POST" })
     if ((await lockState(context.supabase)) === "locked") throw new Error("Lås upp med din PIN-kod först.");
     const { hashPin } = await import("@/lib/pin.server");
     const pin_hash = data.pin ? await hashPin(data.pin) : null;
-    const { error } = await context.supabase
+    // Written with the server client: the PIN columns are closed to the signed-in user
+    // (migration 0016), so the lock check above cannot be skipped by writing them directly.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
       .from("workspaces")
-      .update({ pin_hash })
+      .update({ pin_hash, pin_failed_attempts: 0, pin_locked_until: null })
       .eq("owner_id", context.userId);
     if (error) throw new Error(error.message);
     // Old unlocks and Face ID devices belonged to the old PIN. This session stays open.

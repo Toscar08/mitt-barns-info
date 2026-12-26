@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useChildren } from "@/lib/children";
 import { useFamily, useMyId } from "@/lib/family";
+import { useHealthConsent } from "@/lib/health-consent";
 import { usePrefs } from "@/lib/prefs";
 
 export const Route = createFileRoute("/_authenticated/barn/")({
@@ -45,6 +46,7 @@ function ChildrenPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const { lang } = usePrefs();
   const [term, setTerm] = useState("");
+  const consent = useHealthConsent();
   const search = useQuery({
     queryKey: ["search", term],
     enabled: term.trim().length >= 2,
@@ -124,9 +126,10 @@ function ChildrenPage() {
           name: String(c["name"]),
           birth_date: (c["birth_date"] as string) ?? null,
           personal_number: (c["personal_number"] as string) ?? null,
-          blood_type: (c["blood_type"] as string) ?? null,
-          allergies: (c["allergies"] as string) ?? null,
-          medications: (c["medications"] as string) ?? null,
+          // Health details come back only with consent; the rest of the backup is restored either way.
+          blood_type: consent.data ? ((c["blood_type"] as string) ?? null) : null,
+          allergies: consent.data ? ((c["allergies"] as string) ?? null) : null,
+          medications: consent.data ? ((c["medications"] as string) ?? null) : null,
           care_contacts: (c["care_contacts"] as string) ?? null,
           notes: (c["notes"] as string) ?? null,
           clothing_size: (c["clothing_size"] as string) ?? null,

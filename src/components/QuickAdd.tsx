@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import { possessive, type ChildRow } from "@/lib/children";
+import { HealthConsentCard, isHealthField, useHealthConsent } from "@/lib/health-consent";
 import { usePrefs, type TranslationKey } from "@/lib/prefs";
 import { APPENDING, merged, type ChildField, type EntryCategory, type QuickItem } from "@/lib/quick-add";
 import { sortQuickNote } from "@/lib/quick-add.functions";
@@ -123,6 +124,8 @@ export function QuickAdd({ kids }: { kids: ChildRow[] }) {
   const [items, setItems] = useState<QuickItem[]>([]);
   const [saved, setSaved] = useState<{ count: number; childIds: string[] }>({ count: 0, childIds: [] });
 
+  const consent = useHealthConsent();
+  const needsConsent = consent.isSuccess && !consent.data && items.some((item) => item.kind === "field" && isHealthField(item.field));
   const kidById = (id: string | null) => kids.find((kid) => kid.id === id);
   const unassigned = items.some((item) => !kidById(item.childId));
 
@@ -148,10 +151,12 @@ export function QuickAdd({ kids }: { kids: ChildRow[] }) {
       const { data: userData } = await supabase.auth.getUser();
       const userId = userData.user?.id;
       if (!userId) throw new Error(t("children.mustSignIn"));
+      // Health details (allergies, medication, blood type) are saved only with consent.
+      const kept = consent.data ? items : items.filter((item) => !(item.kind === "field" && isHealthField(item.field)));
 
-      const childIds = [...new Set(items.map((item) => item.childId!))];
+      const childIds = [...new Set(kept.map((item) => item.childId!))];
       for (const childId of childIds) {
-        const fields = items.filter((item) => item.kind === "field" && item.childId === childId);
+        const fields = kept.filter((item) => item.kind === "field" && item.childId === childId);
         if (fields.length === 0) continue;
         // Read the row again right before writing, so a value added elsewhere is kept, not overwritten.
         const current = await supabase.from("children").select("*").eq("id", childId).single();
@@ -165,7 +170,7 @@ export function QuickAdd({ kids }: { kids: ChildRow[] }) {
         if (updated.error) throw updated.error;
       }
 
-      const entries = items.flatMap((item) =>
+      const entries = kept.flatMap((item) =>
         item.kind === "entry"
           ? [{ user_id: userId, child_id: item.childId!, category: item.category, title: item.title, content: item.content }]
           : [],
@@ -175,7 +180,7 @@ export function QuickAdd({ kids }: { kids: ChildRow[] }) {
         if (inserted.error) throw inserted.error;
       }
 
-      const tasks = items.flatMap((item) =>
+      const tasks = kept.flatMap((item) =>
         item.kind === "task"
           ? [{ user_id: userId, child_id: item.childId!, title: item.title, due_at: item.dueAt ? new Date(item.dueAt).toISOString() : null }]
           : [],
@@ -191,7 +196,7 @@ export function QuickAdd({ kids }: { kids: ChildRow[] }) {
         void queryClient.invalidateQueries({ queryKey: ["entries", childId] });
         void queryClient.invalidateQueries({ queryKey: ["tasks", childId] });
       }
-      setSaved({ count: items.length, childIds });
+      setSaved({ count: kept.length, childIds });
       setItems([]);
       setText("");
       setPhase("saved");
@@ -336,10 +341,16 @@ export function QuickAdd({ kids }: { kids: ChildRow[] }) {
                 );
               })}
             </ul>
+            {needsConsent && (
+              <div className="mt-4 space-y-2">
+                <p className="text-sm text-muted-foreground">{lang === "sv" ? "Hälsouppgifter i listan sparas bara om du ger ditt samtycke. Resten sparas ändå." : "Health details in the list are only saved if you consent. The rest is saved either way."}</p>
+                <HealthConsentCard />
+              </div>
+            )}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button variant="pop" onClick={() => void save()} disabled={phase === "saving" || unassigned}>
                 {phase === "saving" ? <LoaderCircle className="animate-spin" aria-hidden /> : <Check aria-hidden />}
-                {c.save(items.length)}
+                {c.save(needsConsent ? items.filter((item) => !(item.kind === "field" && isHealthField(item.field))).length : items.length)}
               </Button>
               <Button
                 variant="ghost"

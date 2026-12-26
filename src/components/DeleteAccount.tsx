@@ -30,7 +30,7 @@ const copy = {
     title: "Radera kontot för gott?",
     gone: "Det här försvinner och går inte att få tillbaka:",
     goneList: ["Alla barnmappar med uppgifter, anteckningar och uppgifter att göra", "Alla uppladdade dokument", "Kalenderkopplingar, PIN-kod och din privata adress", "Inloggningen"],
-    kept: "Kvitton på eventuella köp sparas i sju år enligt bokföringslagen, utan innehåll från mapparna. Ett köp följer inte med till ett nytt konto.",
+    kept: "Pågående prenumeration avslutas direkt, så du debiteras inte igen. Redan betald tid återbetalas inte automatiskt. Kvitton sparas i sju år enligt bokföringslagen, utan innehåll från mapparna. De du delar mappar med förlorar tillgången.",
     backup: "Vill du spara något? Säkerhetskopiera varje barnmapp först.",
     word: "RADERA",
     type: (word: string) => `Skriv ${word} för att bekräfta`,
@@ -42,7 +42,9 @@ const copy = {
       pin_required: "Skriv din PIN-kod.",
       wrong_pin: "Fel PIN-kod.",
       locked: "För många fel försök. Koden är spärrad en stund – försök igen senare.",
-      failed: "Kontot kunde inte raderas. Inget har tagits bort från dina mappar. Försök igen eller kontakta oss.",
+      network: "Kunde inte nå servern. Kontrollera anslutningen och försök igen.",
+      subscription: "Prenumerationen kunde inte avslutas, så inget har raderats. Försök igen om en stund eller kontakta oss.",
+      failed: "Kontot kunde inte raderas helt. Prenumerationen är avslutad. Försök igen, eller kontakta oss så tar vi bort resten.",
     },
   },
   en: {
@@ -52,7 +54,7 @@ const copy = {
     title: "Delete the account for good?",
     gone: "This is removed and cannot be recovered:",
     goneList: ["All child folders with details, notes and tasks", "All uploaded documents", "Calendar links, PIN code and your private address", "The login"],
-    kept: "Receipts for any purchase are kept for seven years under Swedish bookkeeping law, with nothing from the folders. A purchase does not carry over to a new account.",
+    kept: "A running subscription is cancelled at once, so you are not charged again. Time already paid is not refunded automatically. Receipts are kept for seven years under Swedish bookkeeping law, with nothing from the folders. People you share folders with lose access.",
     backup: "Want to keep something? Back up each child folder first.",
     word: "DELETE",
     type: (word: string) => `Type ${word} to confirm`,
@@ -64,7 +66,9 @@ const copy = {
       pin_required: "Enter your PIN code.",
       wrong_pin: "Wrong PIN code.",
       locked: "Too many wrong attempts. The code is locked for a while – try again later.",
-      failed: "The account could not be deleted. Try again or contact us.",
+      network: "Could not reach the server. Check your connection and try again.",
+      subscription: "The subscription could not be cancelled, so nothing was deleted. Try again shortly or contact us.",
+      failed: "The account could not be fully deleted. The subscription is cancelled. Try again, or contact us and we will remove the rest.",
     },
   },
 } as const;
@@ -103,7 +107,7 @@ export function DeleteAccount({ hasPin }: { hasPin: boolean }) {
       toast.success(c.done);
       void navigate({ to: "/", replace: true });
     } catch {
-      setError(c.errors.failed);
+      setError(c.errors.network);
     } finally {
       setBusy(false);
     }
