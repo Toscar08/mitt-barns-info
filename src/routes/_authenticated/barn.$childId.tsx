@@ -32,6 +32,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { askAssistant } from "@/lib/assistant.functions";
 import { canUseApp } from "@/lib/app-access";
 import { canEdit, useFolderRole } from "@/lib/family";
+import { HealthConsentCard, isHealthField, useHealthConsent } from "@/lib/health-consent";
 import { usePrefs, type TranslationKey } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
@@ -379,6 +380,9 @@ function Assistant({ childId, childName }: { childId: string; childName: string 
 function InfoForm({ child, editable }: { child: Child; editable: boolean }) {
   const queryClient = useQueryClient();
   const { t } = usePrefs();
+  const consent = useHealthConsent();
+  // Health details are entered only after explicit consent; what is already there stays as it is.
+  const healthOpen = !!consent.data;
   const [form, setForm] = useState({
     name: child.name,
     birth_date: child.birth_date ?? "",
@@ -397,10 +401,12 @@ function InfoForm({ child, editable }: { child: Child; editable: boolean }) {
 
   const save = useMutation({
     mutationFn: async () => {
+      const { blood_type, allergies, medications, ...rest } = form;
       const { error } = await supabase
         .from("children")
         .update({
-          ...form,
+          ...rest,
+          ...(healthOpen ? { blood_type, allergies, medications } : {}),
           birth_date: form.birth_date || null,
           passport_expiry: form.passport_expiry || null,
         })
@@ -421,6 +427,7 @@ function InfoForm({ child, editable }: { child: Child; editable: boolean }) {
       <Input
         id={key}
         type={type}
+        disabled={isHealthField(key) && !healthOpen}
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
       />
@@ -433,6 +440,7 @@ function InfoForm({ child, editable }: { child: Child; editable: boolean }) {
       <Textarea
         id={key}
         rows={3}
+        disabled={isHealthField(key) && !healthOpen}
         placeholder={t(placeholder)}
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
@@ -455,6 +463,7 @@ function InfoForm({ child, editable }: { child: Child; editable: boolean }) {
         {field("personal_number", "person.personalNumber")}
         {field("blood_type", "person.blood")}
       </div>
+      {editable && consent.isSuccess && !healthOpen && <HealthConsentCard />}
       {area("allergies", "person.allergies", "person.allergiesPlaceholder")}
       {area("medications", "person.medications", "person.medicationsPlaceholder")}
       <h3 className="border-t border-border pt-6 text-xl">{t("person.practical")}</h3>

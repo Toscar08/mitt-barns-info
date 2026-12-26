@@ -13,7 +13,7 @@ const DeleteInput = z.object({
 
 export type DeleteAccountResult =
   | { ok: true }
-  | { ok: false; error: "pin_required" | "wrong_pin" | "locked" | "failed" };
+  | { ok: false; error: "pin_required" | "wrong_pin" | "locked" | "subscription" | "failed" };
 
 /** Every file stored under the user's own folder in Storage, at any depth. */
 async function storedFiles(userId: string) {
@@ -40,6 +40,9 @@ async function storedFiles(userId: string) {
  * Deletes the signed-in account and everything in it: folders, notes, tasks, calendar links,
  * uploaded files, the private site and the login itself.
  *
+ * A running Stripe subscription is cancelled first, so nobody is charged for an account that no
+ * longer exists. If that fails, nothing is deleted.
+ *
  * Kept on purpose, without any folder content:
  * - verified_payments: Swedish bookkeeping law requires payment records for seven years.
  * - trial_claims: a salted hash of the e-mail, so a new account cannot claim a second free trial.
@@ -52,7 +55,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
 
     // The PIN is checked here on the server, not only by the lock screen,
     // so a borrowed unlocked session is not enough to wipe the account.
-    const { data: workspace } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Read with the server client: the PIN hash is not readable by the signed-in user.
+    const { data: workspace } = await supabaseAdmin
       .from("workspaces")
       .select("pin_hash")
       .eq("owner_id", userId)
@@ -64,7 +69,24 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       if (!result.ok) return { ok: false, error: result.locked ? "locked" : "wrong_pin" };
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Stop the subscription before anything is removed.
+    try {
+      const { data: payments, error } = await supabaseAdmin
+        .from("verified_payments")
+        .select("provider_subscription")
+        .eq("user_id", userId)
+        .not("provider_subscription", "is", null);
+      if (error) throw new Error(error.message);
+      const subscriptions = [...new Set((payments ?? []).map((p) => p.provider_subscription as string))];
+      if (subscriptions.length) {
+        const { cancelSubscriptionNow } = await import("@/lib/stripe.server");
+        for (const id of subscriptions) await cancelSubscriptionNow(id);
+      }
+    } catch (error) {
+      console.error("account deletion: cancelling the subscription failed", error);
+      return { ok: false, error: "subscription" };
+    }
+
     try {
       // Files first: once the login is gone nothing would point to them any more.
       const files = await storedFiles(userId);

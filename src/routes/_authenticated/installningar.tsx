@@ -15,6 +15,7 @@ import { usePrefs } from "@/lib/prefs";
 import { AccountAccess } from "@/components/AccountAccess";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { FamilySharing } from "@/components/FamilySharing";
+import { HealthConsentSettings } from "@/components/HealthConsentSettings";
 
 export const Route = createFileRoute("/_authenticated/installningar")({
   validateSearch: (search: Record<string, unknown>): { betalt?: boolean | undefined } => ({
@@ -214,6 +215,8 @@ function SettingsPage() {
         )}
 
         <FamilySharing isOwner />
+
+        <HealthConsentSettings />
 
         <DeleteAccount hasPin={ws.hasPin} />
       </main>

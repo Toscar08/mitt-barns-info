@@ -23,6 +23,8 @@ export const Route = createFileRoute("/inbjudan/$token")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
+      // The link itself is the secret: never pass it on to other sites in the Referer header.
+      { name: "referrer", content: "no-referrer" },
     ],
   }),
   component: InvitePage,

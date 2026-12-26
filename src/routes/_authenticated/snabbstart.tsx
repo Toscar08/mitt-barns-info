@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { possessive, useChildren } from "@/lib/children";
+import { HealthConsentCard, useHealthConsent } from "@/lib/health-consent";
 import { usePrefs } from "@/lib/prefs";
 import { activateWorkspace } from "@/lib/workspace.functions";
 import { cn } from "@/lib/utils";
@@ -518,7 +519,9 @@ function EssentialsForm({
     if (chip === none) setOther("");
   }
 
-  const allergies = [...picked, other.trim()].filter(Boolean).join(", ");
+  const consent = useHealthConsent();
+  // Allergies are health data: they are saved only after the parent's explicit consent.
+  const allergies = consent.data ? [...picked, other.trim()].filter(Boolean).join(", ") : "";
   const today = new Date().toISOString().slice(0, 10);
 
   function submit(event: React.FormEvent) {
@@ -540,6 +543,10 @@ function EssentialsForm({
       <div className="mt-6 space-y-5">
         <fieldset className="space-y-2">
           <legend className="text-sm leading-none font-medium">{c.allergies}</legend>
+          {consent.isSuccess && !consent.data ? (
+            <HealthConsentCard className="mt-2" />
+          ) : (
+          <>
           <div className="flex flex-wrap gap-2 pt-1">
             {c.allergyChips.map((chip) => {
               const on = picked.includes(chip);
@@ -572,6 +579,8 @@ function EssentialsForm({
             aria-label={c.allergyOther}
             maxLength={200}
           />
+          </>
+          )}
         </fieldset>
 
         <div className="grid grid-cols-2 gap-4">
